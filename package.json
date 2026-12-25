@@ -8,7 +8,8 @@
     "build": "node build.mjs",
     "start": "node server/index.js",
     "test:browser": "node tests/browser/together.mjs",
-    "test:controls": "node tests/browser/controls.mjs"
+    "test:controls": "node tests/browser/controls.mjs",
+    "test:flights": "node tests/browser/flights.mjs"
   },
   "dependencies": {
     "@fontsource/b612": "^5.3.1",

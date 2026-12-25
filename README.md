@@ -9,6 +9,10 @@ There are two maps, each 41 by 41 km:
 - Skarvind, an invented country of fjords and snowy mountains with eight runways.
 - Miskolc, the real city in Hungary with the Bükk mountains next to it, built from OpenStreetMap, Copernicus elevation data and satellite photos. It has the real roads and well over 100,000 buildings.
 
+<img src="docs/miskolc-map.jpg" width="560" alt="The Miskolc map as the game shows it: the city in the middle, the Bükk to the west, the lakes of Nyékládháza in the south">
+
+White bars are runways, yellow marks are places to find.
+
 ## Starting it
 
 You need Docker.
@@ -163,7 +167,13 @@ If you change the message format or the list of planes, raise `VERSION` in `src/
 
 The Docker build runs the same tests and stops if one fails.
 
-Two more need Playwright, see the top of `tests/browser/together.mjs`. `npm run test:browser` plays a whole session with two simulated phones (add `-- miskolc` for the other map). `npm run test:controls` tries every way of steering by touch.
+Three more run in a real browser and need Playwright, see the top of `tests/browser/together.mjs`:
+
+- `npm run test:browser` plays a whole session with two simulated phones. Add `-- miskolc` for the other map.
+- `npm run test:controls` tries every way of steering by touch.
+- `npm run test:flights` flies the winch launch, a thermal, a take-off from water and two landings on it.
+
+`node tools/pictures.mjs` takes the pictures on this page again after you change something.
 
 ## Rebuilding the maps
 
