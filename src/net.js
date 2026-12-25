@@ -18,7 +18,7 @@ export function createNet() {
         let m; try { m = JSON.parse(e.data); } catch { return; }
         if (m.k === 'pong') { const r = clock() - m.t; if (r <= best + 4 || r < 40) { const o = m.s - (m.t + r / 2), e = o - off; off = best > 1e8 || Math.abs(e) > 80 ? o : off + e * 0.2; best = Math.min(best, r); } N.rtt = N.rtt ? N.rtt * 0.8 + r * 0.2 : r; return; }
         if (m.k === 'you') { up = true; clearTimeout(slow); tries = 0; N.on = true; N.id = m.id; N.room = m.room; want.room = m.room; off = m.now - clock(); best = 1e9; N.players.clear(); m.players.forEach(add); for (let i = 0; i < 5; i++) setTimeout(ping, 60 + i * 250); clearInterval(pt); pt = setInterval(ping, 5000); fire(first ? 'joined' : 'back', m); return ok(m); }
-        if (m.k === 'no') { want = null; clearTimeout(slow); return no(new Error(m.why)); }
+        if (m.k === 'no') { want = null; clearTimeout(slow); return no(Object.assign(new Error(m.why), { map: m.map })); }
         if (m.k === 'in' || m.k === 'is') add(m.p); if (m.k === 'say') { const q = N.players.get(m.id); if (q) { q.say = m.i; q.sayT = performance.now(); } } fire(m.k, m); if (m.k === 'out') N.players.delete(m.id);
       };
       s.onclose = () => { clearTimeout(slow); if (ws !== s) return; const was = N.on; N.on = false; clearInterval(pt); if (!up && first) return no(new Error('unreachable')); if (!want) return; if (was) fire('lost'); clearTimeout(rt); rt = setTimeout(() => { if (want) open(false).catch(() => {}); }, Math.min(15000, 800 * 2 ** tries++)); };

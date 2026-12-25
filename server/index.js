@@ -1,7 +1,7 @@
 // Multi Flight server: hosts the game files and relays players to each other. No database, no accounts, nothing stored.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { VERSION, BODY, TYPES, RATE, SAY, F, cleanName, cleanRoom, saneBody } from '../src/proto.js';
+import { VERSION, BODY, TYPES, RATE, SAY, OPEN, openMap, cleanName, cleanRoom, saneBody } from '../src/proto.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.bin': 'application/octet-stream', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
 const num = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : d; };
 
@@ -14,7 +14,7 @@ export function createServer(opt = {}) {
   const head = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src blob: 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'" };
   const srv = http.createServer((q, r) => {
     const u = (q.url || '/').split('?')[0]; if (q.method !== 'GET' && q.method !== 'HEAD') { r.writeHead(405, { Allow: 'GET, HEAD' }); return r.end(); }
-    if (u === '/api/info') { r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...head }); return r.end(JSON.stringify({ game: 'multi-flight', v: VERSION, online, world: rooms.get('world')?.p.size || 0, max: E.perRoom, up: Math.round((Date.now() - started) / 1000) })); }
+    if (u === '/api/info') { r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...head }); return r.end(JSON.stringify({ game: 'multi-flight', v: VERSION, online, worlds: Object.fromEntries(Object.keys(OPEN).map((m) => [m, [...rooms.values()].filter((R) => R.map === m).reduce((n, R) => n + R.p.size, 0)])), max: E.perRoom, up: Math.round((Date.now() - started) / 1000) })); }
     const f = files.get(u === '/' ? '/index.html' : u); if (!f) { r.writeHead(404, { 'Content-Type': 'text/plain', ...head }); return r.end('Not found'); }
     const h = { ...head, 'Content-Type': f.type, ETag: f.tag, 'Cache-Control': f.keep ? 'public, max-age=31536000, immutable' : 'no-cache', Vary: 'Accept-Encoding' }; if (q.headers['if-none-match'] === f.tag) { r.writeHead(304, h); return r.end(); }
     const enc = String(q.headers['accept-encoding'] || ''), z = f.br && /\bbr\b/.test(enc) ? ['br', f.br] : f.gz && /\bgzip\b/.test(enc) ? ['gzip', f.gz] : null, body = z ? z[1] : f.raw; if (z) h['Content-Encoding'] = z[0]; h['Content-Length'] = body.length; r.writeHead(200, h); r.end(q.method === 'HEAD' ? undefined : body);
@@ -29,7 +29,8 @@ export function createServer(opt = {}) {
   });
   const tell = (c, m) => { if (c.ws.readyState === 1) c.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); }, all = (R, m, but) => { const s = JSON.stringify(m); for (const c of R.p.values()) if (c !== but) tell(c, s); };
   const card = (c) => ({ id: c.id, name: c.name, plane: c.plane, livery: c.livery }), hourOf = (R) => (R.hour + ((Date.now() - R.at) / 3600000) * 24) % 24;
-  const roomFor = (want) => { let n = want || 'world', i = 1; while ((rooms.get(n)?.p.size || 0) >= E.perRoom) { if (want && want !== 'world') return null; n = 'world' + ++i; } let R = rooms.get(n); if (!R) { R = { name: n, p: new Map(), hour: 17.6, at: Date.now(), race: null, tick: 0 }; rooms.set(n, R); } return R; };
+  // a room belongs to the map of whoever opened it. Someone on the other map is told which one to load
+  const roomFor = (want, map) => { let n = want || OPEN[map], i = 1; const open = openMap(n), base = open && OPEN[open]; if (open && open !== map) return { why: 'map', map: open }; while ((rooms.get(n)?.p.size || 0) >= E.perRoom) { if (n !== base && !(open && i > 1)) return { why: 'full' }; n = base + ++i; } let R = rooms.get(n); if (R && R.map !== map) return { why: 'map', map: R.map }; if (!R) { R = { name: n, map, p: new Map(), hour: 17.6, at: Date.now(), race: null, tick: 0 }; rooms.set(n, R); } return R; };
   function join(ws, ip) {
     online++; ips.set(ip, (ips.get(ip) || 0) + 1); const c = { ws, ip, id: 0, room: null, body: Buffer.alloc(BODY), has: false, seen: Date.now(), alive: true, ev: 20, evT: Date.now(), st: 40, stT: Date.now(), bad: 0 }; ws.binaryType = 'nodebuffer';
     const hello = setTimeout(() => { if (!c.room) ws.close(4000, 'no hello'); }, 8000);
@@ -42,7 +43,7 @@ export function createServer(opt = {}) {
   }
   function handle(c, q, now) {
     if (q.k === 'ping') return tell(c, { k: 'pong', t: num(q.t, 0, 1e15, 0), s: now });
-    if (q.k === 'hi') { if (c.room) return; if (q.v !== VERSION) { tell(c, { k: 'no', why: 'old' }); return c.ws.close(4001, 'version'); } const R = roomFor(cleanRoom(q.room)); if (!R) { tell(c, { k: 'no', why: 'full' }); return c.ws.close(4002, 'full'); } do { c.id = nextId; nextId = (nextId % 65000) + 1; } while (R.p.has(c.id)); setMe(c, q); c.room = R; R.p.set(c.id, c); tell(c, { k: 'you', id: c.id, room: R.name, now, hour: hourOf(R), players: [...R.p.values()].filter((o) => o !== c).map(card), race: R.race && R.race.phase === 'join' ? lobby(R) : null }); all(R, { k: 'in', p: card(c) }, c); return log('joined', c.name, R.name, `${online} online`); }
+    if (q.k === 'hi') { if (c.room) return; if (q.v !== VERSION) { tell(c, { k: 'no', why: 'old' }); return c.ws.close(4001, 'version'); } const R = roomFor(cleanRoom(q.room), OPEN[q.map] ? q.map : 'skarvind'); if (R.why) { tell(c, { k: 'no', ...R }); return c.ws.close(4002, R.why); } do { c.id = nextId; nextId = (nextId % 65000) + 1; } while (R.p.has(c.id)); setMe(c, q); c.room = R; R.p.set(c.id, c); tell(c, { k: 'you', id: c.id, room: R.name, now, hour: hourOf(R), players: [...R.p.values()].filter((o) => o !== c).map(card), race: R.race && R.race.phase === 'join' ? lobby(R) : null }); all(R, { k: 'in', p: card(c) }, c); return log('joined', c.name, R.name, `${online} online`); }
     const R = c.room; if (!R) return;
     if (q.k === 'me') { setMe(c, q); all(R, { k: 'is', p: card(c) }, c); }
     else if (q.k === 'say') { const i = num(q.i, 0, SAY.length - 1, -1); if (i >= 0 && now - (c.said || 0) > 900) { c.said = now; all(R, { k: 'say', id: c.id, i: Math.floor(i) }, c); } }

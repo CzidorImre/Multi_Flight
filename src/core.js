@@ -18,9 +18,9 @@ export function decodeHeights(packed) {
     let m = a <= 1000 ? a / 10 : 100 * ((a - 1000) / 3000 + 1) ** 2;
     h[k] = v < 0 ? -m : m;
   }
-  const lk = b.subarray(8 + n + ne * 4), lake = new Uint8Array(N * N);
+  const lk = b.subarray(8 + n + ne * 4), lake = new Uint8Array(N * N), at = N * N / 8, shore = lk.length >= at + N * N ? lk.slice(at, at + N * N) : null; // shore: distance to the water's edge, measured from real outlines
   for (let k = 0; k < N * N; k++) lake[k] = (lk[k >> 3] >> (7 - (k & 7))) & 1;
-  return { h, lake };
+  return { h, lake, shore };
 }
 
 // Height exactly on the LOD0 triangles that the GPU draws (diagonal from (i,j) to (i+1,j+1))
@@ -32,10 +32,12 @@ export function heightAt(h, x, z) {
   return fx > fz ? a + (h[k + 1] - a) * fx + (d - h[k + 1]) * fz : a + (h[k + N] - a) * fz + (d - h[k + N]) * fx;
 }
 
+// beyond the edge the land goes on as a mirror image
+export const fold = (v) => { const w = 2 * WORLD; v = (((v + HALF) % w) + w) % w; return (v > WORLD ? w - v : v) - HALF; };
 const sq = (v) => (v < 0 ? -Math.sqrt(-v) : Math.sqrt(v));
-export function buildNormalMap(h, lake, rivers) {
+export function buildNormalMap(h, lake, rivers, shore) {
   const out = new Uint8Array(N * N * 4), sd = new Float32Array(N * N).fill(64);
-  for (const r of rivers) for (let s = 0; s + 5 < r.length; s += 3) {
+  if (!shore) for (const r of rivers) for (let s = 0; s + 5 < r.length; s += 3) {
     const ax = r[s], az = r[s + 1], aw = r[s + 2] / 2, bx = r[s + 3], bz = r[s + 4], bw = r[s + 5] / 2, m = 66 + Math.max(aw, bw);
     const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - m + HALF) / C)), i1 = Math.min(N - 1, Math.ceil((Math.max(ax, bx) + m + HALF) / C));
     const j0 = Math.max(0, Math.floor((Math.min(az, bz) - m + HALF) / C)), j1 = Math.min(N - 1, Math.ceil((Math.max(az, bz) + m + HALF) / C));
@@ -45,7 +47,7 @@ export function buildNormalMap(h, lake, rivers) {
       const d = Math.hypot(px - t * dx, pz - t * dz) - (aw + (bw - aw) * t), k = j * N + i; if (d < sd[k]) sd[k] = d;
     }
   }
-  for (let j = 4; j < N - 4; j++) for (let i = 4; i < N - 4; i++) {
+  if (!shore) for (let j = 4; j < N - 4; j++) for (let i = 4; i < N - 4; i++) {
     const k = j * N + i; if (!lake[k]) continue; sd[k] = Math.min(sd[k], -64);
     if (lake[k - 1] && lake[k + 1] && lake[k - N] && lake[k + N]) continue;
     for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) {
@@ -57,7 +59,7 @@ export function buildNormalMap(h, lake, rivers) {
     const l = i ? k - 1 : k, r = i < N - 1 ? k + 1 : k, u = j ? k - N : k, d = j < N - 1 ? k + N : k;
     const gx = Math.max(h[r], 0) - Math.max(h[l], 0), gz = Math.max(h[d], 0) - Math.max(h[u], 0), s = 1 / Math.sqrt(gx * gx + gz * gz + 4 * C * C), o = k * 4;
     out[o] = 127.5 + 127.5 * sq(-gx * s); out[o + 1] = 127.5 + 127.5 * sq(-gz * s);
-    out[o + 2] = 127.5 + 127.5 * sq(clamp(h[k] / 64, -1, 1)); out[o + 3] = 127.5 + 127.5 * clamp(sd[k] / 64, -1, 1);
+    out[o + 2] = 127.5 + 127.5 * sq(clamp(h[k] / 64, -1, 1)); out[o + 3] = shore ? shore[k] : 127.5 + 127.5 * clamp(sd[k] / 64, -1, 1);
   }
   return out;
 }

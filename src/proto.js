@@ -1,6 +1,9 @@
 // Wire format shared by the browser and the server. State is binary (it is sent all the time), everything else is JSON.
-export const VERSION = 1, BODY = 36, TYPES = ['lerke', 'falk', 'orkan'], RATE = 15;
+export const VERSION = 2, BODY = 36, TYPES = ['lerke', 'falk', 'orkan'], RATE = 15;
 export const SAY = ['Follow me!', 'Race?', 'Nice one!', 'Watch this', 'Wait for me', 'Under the bridge!', 'Sorry!', 'Haha'];
+// every map has one open world that anyone can join, and it overflows into world2, world3 and so on
+export const OPEN = { skarvind: 'world', miskolc: 'miskolc' };
+export const openMap = (room) => { const m = /^([a-z]+?)\d*$/.exec(room || ''); return m ? Object.keys(OPEN).find((k) => OPEN[k] === m[1]) || null : null; };
 export const F = { ground: 1, smoke: 2, crashed: 4, away: 8 };
 const c8 = (v) => Math.max(-127, Math.min(127, Math.round(v * 127))), c16 = (v, k) => Math.max(-32767, Math.min(32767, Math.round(v * k)));
 // body: t u32 | pos 3*f32 | quat 4*i16 | vel 3*i16 (1/64 m/s) | aileron, elevator, rudder i8 | rpm u8 | flaps(4)+gear(4) u8 | flags u8
