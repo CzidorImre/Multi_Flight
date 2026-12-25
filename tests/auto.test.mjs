@@ -1,0 +1,13 @@
+// The autopilot flies the round trip behind the menu with every aircraft, over both maps, without touching anything.
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { decodeHeights, heightAt, fold } from '../src/core.js'; import { AIRCRAFT, createPlane, placeInAir, step } from '../src/physics.js'; import { autopilot, reach } from '../src/auto.js'; import { MAPS } from '../src/maps.js';
+const load = (f) => decodeHeights(new Uint8Array(fs.readFileSync(new URL('../assets/' + f, import.meta.url)))).h, land = { skarvind: load('height.bin'), miskolc: load('miskolc/height.bin') };
+const round = (map, id, full = false, secs = +(process.env.SECS || 420)) => {
+  const h = land[map], solid = (x, z) => Math.max(0, map === 'miskolc' ? heightAt(h, fold(x), fold(z)) : heightAt(h, x, z)), D = MAPS[map].demo, p = createPlane(id); p.mode = 'easy'; let n = 0, want = 0, lo = 1e9, slow = 1e9, fast = 0;
+  const env = { ground: solid, normal: () => [0, 1, 0], water: () => false, wind: (q) => [3, p.spec.glide ? Math.max(-1.5, Math.min(7, (want - q[1]) * 0.04 + 0.8)) : 0.4 * Math.sin(p.t), 1.5] };
+  placeInAir(p, D[0].x, D[0].y, D[0].z, Math.atan2(D[1].x - D[0].x, -(D[1].z - D[0].z)), p.spec.vs * 2); p.throttle = p.rpm = p.spec.glide ? 1 : 0.7;
+  for (let i = 0; i < secs * 120; i++) { if (i % 2 === 0) { const q = D[n % D.length]; if (Math.hypot(q.x - p.pos[0], q.z - p.pos[2]) < reach(p)) n++; want = autopilot(p, { x: q.x, z: q.z, alt: q.y, clear: full ? 130 : 105 }, solid); if (full) p.throttle = 1; } step(p, 1 / 120, env); if (p.crashed) return { n, why: `crashed after ${(i / 120).toFixed(0)} s at ${(p.crashed.speed || 0).toFixed(0)} m/s` }; if (i > 600) { lo = Math.min(lo, p.out.agl); slow = Math.min(slow, p.out.V); fast = Math.max(fast, p.out.V); } }
+  return { n, lo, slow, fast, why: '' };
+};
+for (const map of Object.keys(MAPS)) for (const id of Object.keys(AIRCRAFT)) test(`${map}: the autopilot flies the ${id} around`, () => { const r = round(map, id); assert.equal(r.why, '', r.why); console.log(map, id, 'points', r.n, 'lowest', r.lo.toFixed(0), 'speed', r.slow.toFixed(0), 'to', r.fast.toFixed(0)); assert.ok(r.lo > 25, 'too low: ' + r.lo); assert.ok(r.n >= 3, 'got nowhere: ' + r.n); assert.ok(r.slow > AIRCRAFT[id].vs * 1.02, 'too slow: ' + r.slow); });
+test('it copes with a fighter on full afterburner', () => { for (const map of Object.keys(MAPS)) { const r = round(map, 'lyn', true); assert.equal(r.why, '', map + ' ' + r.why); console.log(map, 'full power: points', r.n, 'lowest', r.lo.toFixed(0), 'speed', r.slow.toFixed(0), 'to', r.fast.toFixed(0)); assert.ok(r.lo > 25, map + ' too low: ' + r.lo); } });
