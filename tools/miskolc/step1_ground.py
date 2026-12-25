@@ -6,7 +6,7 @@ c = (np.arange(N) + .5) * C - H; X, Z = np.meshgrid(c, c); lon, lat = ll(X, Z)
 A = np.full((3600, 5400), np.nan, np.float32); L0, T0, p = 20.0, 48.5, 1 / 3600
 for f in ('dem48', 'dem48e', 'dem47', 'dem47e'):
     a, (ox, oy), _ = load(raw(f + '.bin')); a = a[..., 0]; i, j = round((ox - L0) / p), round((T0 - oy) / p); a = np.where(a == 0, np.nan, a); s = slice(max(0, j), min(3600, j + a.shape[0])); t = slice(i, min(5400, i + a.shape[1])); v = a[s.start - j:s.stop - j, :t.stop - i]; w = A[s, t]; w[np.isnan(w)] = v[np.isnan(w)]
-dsm = map_coordinates(A, [(T0 - lat) / p, (lon - L0) / p], order=1); assert not np.isnan(dsm).any(); print('surface', dsm.min(), dsm.max())
+dsm = map_coordinates(A, [(T0 - lat) / p, (lon - L0) / p], order=1); assert not np.isnan(dsm).any(); print('surface', dsm.min(), dsm.max()); np.save(raw('dsm.npy'), dsm)
 areas, ln, bl = osm('areas'), osm('lines'), osm('buildings')
 wood = [e for e in areas if tag(e, 'landuse') == 'forest' or tag(e, 'natural') == 'wood']; water = [e for e in areas if tag(e, 'natural') == 'water' or tag(e, 'landuse') in ('reservoir', 'basin')]
 # ---- photo: May 2026, the few clouds patched from August

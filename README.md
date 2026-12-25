@@ -1,6 +1,13 @@
 # Multi Flight
 
-Skarvind is an open world flying game for phones that runs in the browser. This version adds other people: a small server hosts the page and passes everyone's position around, so you see your friends in the same sky.
+An open world flying game for phones and computers that runs in the browser. A small server hosts the page and passes everyone's position around, so you see your friends in the same sky.
+
+![The Lyn over Miskolc, the seaplane Terne, the fighter Hauk, the biplane Bjørn and the glider Måke](docs/planes.jpg)
+
+There are two maps, each 41 by 41 km:
+
+- Skarvind, an invented country of fjords and snowy mountains with eight runways.
+- Miskolc, the real city in Hungary with the Bükk mountains next to it, built from OpenStreetMap, Copernicus elevation data and satellite photos. It has the real roads and well over 100,000 buildings.
 
 ## Starting it
 
@@ -25,41 +32,75 @@ Without Docker it needs Node 22 or newer. `npm ci`, `npm run build`, then `npm s
 
 ## Playing together
 
-1. Tap Fly together and type a name.
-2. Join the open world, where everybody meets, or make a private room.
-3. Open the menu (top left) and tap Invite. Your friends scan the code with their phone camera and land in the same room.
+1. Pick the map at the top of the menu.
+2. Tap Fly together and type a name.
+3. Join the open world, where everybody on that map meets, or make a private room.
+4. Open the menu (top left) and tap Invite. Your friends scan the code with their phone camera and land in the same room, on the same map.
 
 In the menu you can also fly straight to a friend or start a race. Everyone in the room gets 15 seconds to join a race, then there is a countdown. Missing a gate costs 5 seconds and a crash puts you back at the last gate with 3 seconds added.
 
 The Say button sends short messages that appear above your plane. Time of day is shared, so if one person makes it night, it is night for the whole room.
 
+## Planes
+
+All eight are free to use. Top speed is for level flight near the ground at full power. Runway is how much the plane needs to get off the ground without wind.
+
+| Plane | What it is | Top speed | Runway |
+|---|---|---|---|
+| Lerke 200 | Touring single, the one to learn on | 290 km/h | 370 m |
+| Falk X3 | Aerobatic | 360 km/h | 160 m |
+| Orkan J2 | Light jet | 850 km/h | 380 m |
+| Bjørn 9 | Radial biplane. With the stick all the way back it sinks gently and never drops a wing | 230 km/h | 180 m |
+| Terne S | Seaplane with wheels in the floats | 270 km/h | 290 m, or a lake |
+| Hauk 9 | Wartime fighter | 520 km/h | 280 m |
+| Måke 18 | Glider, 38 metres forward for every metre down | 270 km/h in a dive | Winch |
+| Lyn 39 | Fighter jet that breaks the sound barrier with its afterburner on | 1,200 km/h | 400 m |
+
+The seaplane can start on water: tap Take off in the menu, then tap a lake or the sea. Raise the wheels before you land on water and lower them for a runway. The game warns you when they are wrong.
+
+The glider starts on a winch. Pull back and climb until the cable drops off. It has no engine, so its lever works the air brakes. To stay up, circle under the bigger clouds during the day. The beeping gets faster the better you climb.
+
+The afterburner of the fighter jet lights when the lever is above 90.
+
 ## Controls
 
-Turn the phone sideways. In Settings you can pick how the plane flies:
+Turn the phone sideways. In Settings you pick how the plane flies:
 
 - Realistic (the default): your thumbs move the real controls. The plane stays banked when you let go, the nose needs trimming, ailerons alone make it slip, the propeller pulls to the left on take-off, and it can stall and spin.
 - Assisted: it levels itself when you let go and refuses to stall.
 
+Under Settings, Controls you pick what you steer with:
+
+| | How it works |
+|---|---|
+| Stick | One thumb on a stick, the rest around it |
+| Point | Hold a finger where you want to go. On a computer the plane follows the mouse |
+| Two sticks | Throttle and rudder on the left, pitch and roll on the right, or the other way round |
+| Wheel | Both thumbs on a wide wheel. Turn to bank, pull down to climb |
+| Tilt | Turn the phone itself. Browsers only allow this on an `https://` address |
+
+The same page has sliders for sensitivity, dead zone and size. You can also swap the sides for left-handed use, or push up to climb if you prefer that.
+
 | | Touch | Keyboard |
 |---|---|---|
-| Stick | Left thumb, pull down to climb | Arrows or WASD |
+| Stick | Thumb, pull down to climb | Arrows or WASD |
 | Rudder pedals (Realistic) | Slide left or right on the pedals | Q / E |
-| Throttle | Lever on the right | Shift / Ctrl |
+| Throttle | Lever on the right | Shift / Ctrl, or R / F |
 | Flaps | Lever with four notches, or the Flaps button in Assisted | F1 |
 | Trim (Realistic) | Roll the wheel, or tap it to trim for how you are flying now | Page Up / Page Down |
-| Brake | Hold the button | B |
-| Gear (jet only) | Round button | G |
+| Brake | Hold the button | B or Space |
+| Landing gear | Round button | G |
 | View, autopilot | Round buttons | V, T |
 | Look around | Drag anywhere else, pinch to zoom | Mouse |
-| Menu | Top left | Esc |
+| Menu | Top left | Esc or P |
 
-Gamepads work too.
+Every key can be changed in Settings. Gamepads work too: the left stick flies and the triggers are the throttle.
 
-The small tube above the pedals shows whether you are flying sideways. If the ball is off to the right, press the right pedal until it is back in the middle.
+The small tube above the pedals shows whether you are flying sideways. If the ball is off to the right, press the right pedal until it is back in the middle. Point, Wheel and Tilt work the pedals for you.
 
 Taking off in the Lerke: full power, keep it straight with the pedals, and pull gently at about 110 km/h. Landing: come in at about 120 km/h with full flaps, aim for the first quarter of the runway, cut the power just above it, ease the nose up, then hold Brake.
 
-## Settings
+## Settings for the server
 
 Put these in a file called `.env` next to `compose.yaml`. All of them are optional.
 
@@ -72,7 +113,7 @@ Put these in a file called `.env` next to `compose.yaml`. All of them are option
 
 ## Putting it on the internet
 
-The game has no accounts, so anyone who has the address can join. Put it behind something that does HTTPS (a tunnel or a reverse proxy), point that at port 8080 of the container, and let WebSocket connections through on `/ws`. The page switches to a secure connection by itself.
+The game has no accounts, so anyone who has the address can join. Put it behind something that does HTTPS (a tunnel or a reverse proxy), point that at port 8080 of the container, and let WebSocket connections through on `/ws`. The page switches to a secure connection by itself, and with HTTPS you can also steer by tilting the phone.
 
 ## How it works
 
@@ -87,35 +128,46 @@ The server keeps nothing on disk. Money, best times and settings are saved in ea
 | Connection, clock, reconnecting | `src/net.js` |
 | Drawing the other planes | `src/remote.js` |
 | Menus and game rules | `src/main.js` |
-| On-screen stick, pedals, levers and trim wheel | `src/controls.js`, `src/input.js` |
-| Aircraft performance and prices | `AIRCRAFT` in `src/physics.js` |
-| Aircraft shapes and paint | `src/plane.js` |
+| What differs between the maps | `src/maps.js` |
+| Touch, keys, gamepad and tilt | `src/input.js`, positions on the screen in `src/layout.js` |
+| Pointing, automatic pedals, wheel and tilt maths | `src/aim.js` |
+| On-screen stick, pedals, levers and trim wheel | `src/controls.js` |
+| Flight model, aircraft performance and prices | `src/physics.js` (`AIRCRAFT`) |
+| Aircraft shapes and paint | `src/plane.js` (`SHAPES`) |
+| Autopilot | `src/auto.js` |
+| Rising air | `src/soar.js` |
 | Races, deliveries, landing challenges | `src/jobs.js` |
-| Towns, bridge, lighthouses, balloons | `src/town.js` |
+| Towns, bridge, lighthouses and balloons of Skarvind | `src/town.js` |
+| Buildings and landmarks of Miskolc | `src/city.js` |
+| Roads, pitches and car parks painted on the ground | `src/lines.js`, `src/decal.js` |
+| Shadows of buildings | `src/shade.js` |
 | Ground, water, sky and clouds | `src/terrain.js`, `src/sky.js` |
-| Graphics presets | `QUALITY` in `src/world.js` |
+| Graphics presets | `src/world.js` (`QUALITY`) |
 
-`npm run build` writes the hosted version to `dist/public`. It also writes `dist/skarvind.html`, a single file for playing alone without a server.
+`npm run build` writes the hosted version to `dist/public`. It also writes `dist/skarvind.html`, a single file with the Skarvind map for playing alone without a server.
 
-If you change the message format, raise `VERSION` in `src/proto.js`. Players with an old page open are then asked to reload.
+If you change the message format or the list of planes, raise `VERSION` in `src/proto.js`. Players with an old page open are then asked to reload.
 
 ## Tests
 
-`npm test` checks:
+`npm test` takes about 15 seconds and checks:
 
-- the server: joining, leaving, private and full rooms, a whole race, junk messages, floods, other websites trying to connect, and the player limits
+- the server: joining, leaving, private and full rooms, rooms on different maps, a whole race, junk messages, floods, other websites trying to connect, and the player limits
 - that other planes move smoothly when messages arrive late or unevenly
-- the flight model, for all three aircraft in both modes: trim, stalls, spins, slipping, take-off and landing
-- the terrain, runways, sky colours and aircraft shapes
+- how all eight planes fly in both modes: trim, stalls, spins, slipping, take-off and landing, plus the winch, the floats and the sound barrier
+- every way of steering, including that a plane told to fly somewhere gets there
+- the autopilot, which takes every plane around both maps and has to stay clear of the ground
+- that the 3D models have the length, wingspan and wheels the physics uses
+- the terrain, runways, roads and buildings of both maps, and the sky colours
 - the invite code
 
 The Docker build runs the same tests and stops if one fails.
 
-`npm run test:browser` plays a whole session with two simulated phones in a real browser. It needs Playwright, see the top of `tests/browser/together.mjs`.
+Two more need Playwright, see the top of `tests/browser/together.mjs`. `npm run test:browser` plays a whole session with two simulated phones (add `-- miskolc` for the other map). `npm run test:controls` tries every way of steering by touch.
 
-## Rebuilding the map
+## Rebuilding the maps
 
-The map is generated offline. `tools/erode.cpp` simulates rivers cutting through rising land, `tools/world1.py` shapes valleys and coast, and `tools/world2.py` places the runways, towns, roads and forests. They need g++, numpy, scipy, OpenCV and Pillow.
+Skarvind is generated offline. `tools/erode.cpp` simulates rivers cutting through rising land, `tools/world1.py` shapes valleys and coast, and `tools/world2.py` places the runways, towns, roads and forests. They need g++, numpy, scipy, OpenCV and Pillow.
 
 ```
 mkdir -p build/world
@@ -127,13 +179,31 @@ python3 tools/world2.py
 
 The 7 is the seed. Town, race and landmark positions belong to the current map, so a new seed means moving those by hand. `tools/textures.py` turns the images in `art/` into the files in `assets/`.
 
+Miskolc is built from public map data. The first step downloads about 250 MB. The others need numpy, scipy, OpenCV, pyproj and numba.
+
+```
+export MISKOLC_RAW=$HOME/miskolc-raw
+cd tools/miskolc
+./step0_fetch.sh
+python3 step1_ground.py
+python3 step2_vectors.py
+python3 step3_pack.py
+```
+
+OpenStreetMap changes every day, so a rebuilt city will differ a little from the one in `assets/miskolc`.
+
 ## Known limits
 
-- Players can fly through each other. Terrain, water, buildings, balloons and the bridge are solid; trees, lighthouses and wind turbines are not.
+- Players can fly through each other. Terrain, water, buildings, balloons and the bridge are solid; trees, lighthouses, power lines and wind turbines are not.
+- On the Miskolc map only Miskolc Airport is a real airfield. The other six runways are invented and lie on fields that are flat enough.
+- The outlines of the buildings in Miskolc come from the map data. Heights do too where somebody entered them, and the rest are estimated. Windows, wall colours and most roofs are guesses, and the landmarks are simplified.
+- Beyond the edge of the Miskolc map the land carries on as a mirror image.
 - The server believes the positions it gets, as long as they are possible. Someone who edits the game could cheat in a race.
-- Over plain `http://` a browser won't let the page copy to the clipboard or open the share menu by itself, which is why Invite shows a code to scan.
+- Over plain `http://` a browser won't let the page read the motion sensor, copy to the clipboard or open the share menu. That is why Tilt is switched off there and Invite shows a code to scan.
 - It has been tested with simulated phones. Frame rate on real phones will vary, so there is a graphics setting, and the game lowers its own resolution when it can't keep up.
 
 ## Credits
+
+Roads, buildings and place names on the Miskolc map: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. Its terrain comes from the Copernicus DEM and its ground colours from Copernicus Sentinel-2 images. The exact terms are in `assets/miskolc/SOURCES.md`.
 
 Ground, tree, cloud, cockpit, facade and loading images were made with Gemini (Nano Banana 3). 3D by [three.js](https://threejs.org) (MIT), decompression by [fflate](https://github.com/101arrowz/fflate) (MIT), networking by [ws](https://github.com/websockets/ws) (MIT), QR codes by [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), typeface B612 (SIL Open Font License). The licence texts are served at `/licences.txt`.

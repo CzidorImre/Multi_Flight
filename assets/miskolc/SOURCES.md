@@ -7,6 +7,6 @@
 | `macro.webp`, `macrolo.webp`, `cover.webp` | Sentinel-2 images of 23 May 2026, with a few clouds patched from 16 August 2026 | Contains modified Copernicus Sentinel data 2026 |
 
 Only Miskolc Airport is a real airfield. The other six runways are invented and lie on real fields that are flat enough.
-The scripts that built these files are in `tools/miskolc`.
+The scripts that built these files are in `tools/miskolc`. The first one, `step0_fetch.sh`, names the exact satellite scenes and map queries.
 
 https://www.openstreetmap.org/copyright
