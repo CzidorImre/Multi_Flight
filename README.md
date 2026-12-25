@@ -57,7 +57,7 @@ Gamepads work too.
 
 The small tube above the pedals shows whether you are flying sideways. If the ball is off to the right, press the right pedal until it is back in the middle.
 
-Taking off in the Lerke: full power, keep it straight with the pedals, and pull gently at about 110 km/h. Landing: come in at about 140 km/h with full flaps, aim for the first quarter of the runway, cut the power just above it, ease the nose up, then hold Brake.
+Taking off in the Lerke: full power, keep it straight with the pedals, and pull gently at about 110 km/h. Landing: come in at about 120 km/h with full flaps, aim for the first quarter of the runway, cut the power just above it, ease the nose up, then hold Brake.
 
 ## Settings
 
