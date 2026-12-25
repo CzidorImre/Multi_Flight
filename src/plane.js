@@ -118,7 +118,7 @@ function build(type, livery, opt) {
   const q = new THREE.Quaternion(); let ang = 0;
   return { root, parts, lights, span: hs, spec: S, type, wheelY: -gr.h, tips: [[-tp[0], tp[3], tp[1] + .6], [tp[0], tp[3], tp[1] + .6]],
     update(p, dt) {
-      const d = p.d, set = (l, a) => { for (const e of l) e.o.quaternion.setFromAxisAngle(e.ax, a(e)); };
+      const d = p.show || p.d, set = (l, a) => { for (const e of l) e.o.quaternion.setFromAxisAngle(e.ax, a(e)); };
       set(parts.ail, (e) => (d.a * .36) * (e.s > 0 ? -1 : 1) * (e.s) * 1); set(parts.flap, (e) => p.flapPos * .62 * e.s); set(parts.elev, (e) => -d.e * .42 * Math.sign(e.ax.x)); set(parts.rud, () => d.r * .42);
       ang += dt * (4 + p.rpm * 150) * (p.engine ? 1 : 0); if (blades) { const f = clamp((p.rpm - .03) / .1, 0, 1); spin.rotation.z = p.rpm > .2 ? ang * .11 : ang; blades.visible = f < .98; disc.visible = f > .02; disc.material.opacity = f; }
       if (parts.fans) for (const f of parts.fans) f.rotation.z = ang * .4;

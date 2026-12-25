@@ -35,17 +35,29 @@ The Say button sends short messages that appear above your plane. Time of day is
 
 ## Controls
 
+Turn the phone sideways. In Settings you can pick how the plane flies:
+
+- Realistic (the default): your thumbs move the real controls. The plane stays banked when you let go, the nose needs trimming, ailerons alone make it slip, the propeller pulls to the left on take-off, and it can stall and spin.
+- Assisted: it levels itself when you let go and refuses to stall.
+
 | | Touch | Keyboard |
 |---|---|---|
-| Steer | Left thumb, pull down to climb | Arrows or WASD |
-| Throttle | Slider on the right | Shift / Ctrl |
-| Look around | Drag anywhere else, pinch to zoom | Mouse |
-| Flaps, brake, view, autopilot | Round buttons | F1, B, V, T |
+| Stick | Left thumb, pull down to climb | Arrows or WASD |
+| Rudder pedals (Realistic) | Slide left or right on the pedals | Q / E |
+| Throttle | Lever on the right | Shift / Ctrl |
+| Flaps | Lever with four notches, or the Flaps button in Assisted | F1 |
+| Trim (Realistic) | Roll the wheel, or tap it to trim for how you are flying now | Page Up / Page Down |
+| Brake | Hold the button | B |
 | Gear (jet only) | Round button | G |
-| Rudder (Realistic mode) | Arrow buttons | Q / E |
+| View, autopilot | Round buttons | V, T |
+| Look around | Drag anywhere else, pinch to zoom | Mouse |
 | Menu | Top left | Esc |
 
-Gamepads work too. To land, aim for the first quarter of the runway at about 120 km/h with full flaps in the Lerke, then cut the throttle and ease the nose up.
+Gamepads work too.
+
+The small tube above the pedals shows whether you are flying sideways. If the ball is off to the right, press the right pedal until it is back in the middle.
+
+Taking off in the Lerke: full power, keep it straight with the pedals, and pull gently at about 110 km/h. Landing: come in at about 140 km/h with full flaps, aim for the first quarter of the runway, cut the power just above it, ease the nose up, then hold Brake.
 
 ## Settings
 
@@ -75,6 +87,7 @@ The server keeps nothing on disk. Money, best times and settings are saved in ea
 | Connection, clock, reconnecting | `src/net.js` |
 | Drawing the other planes | `src/remote.js` |
 | Menus and game rules | `src/main.js` |
+| On-screen stick, pedals, levers and trim wheel | `src/controls.js`, `src/input.js` |
 | Aircraft performance and prices | `AIRCRAFT` in `src/physics.js` |
 | Aircraft shapes and paint | `src/plane.js` |
 | Races, deliveries, landing challenges | `src/jobs.js` |
@@ -92,11 +105,13 @@ If you change the message format, raise `VERSION` in `src/proto.js`. Players wit
 
 - the server: joining, leaving, private and full rooms, a whole race, junk messages, floods, other websites trying to connect, and the player limits
 - that other planes move smoothly when messages arrive late or unevenly
-- the flight model, for all three aircraft
+- the flight model, for all three aircraft in both modes: trim, stalls, spins, slipping, take-off and landing
 - the terrain, runways, sky colours and aircraft shapes
 - the invite code
 
 The Docker build runs the same tests and stops if one fails.
+
+`npm run test:browser` plays a whole session with two simulated phones in a real browser. It needs Playwright, see the top of `tests/browser/together.mjs`.
 
 ## Rebuilding the map
 
