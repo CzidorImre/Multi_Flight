@@ -22,6 +22,8 @@ export const airDensity = (y) => 1.225 * Math.exp(-Math.max(0, y) / 9300);
 const elevK = (s) => 0.25 / (s.pitch * 0.3844), trimK = (s) => 0.11 / (s.pitch * 0.3844);
 const thrustAt = (s, rpm, V, rho, qb) => (s.jet ? rpm * s.jet.T * Math.pow(rho / 1.225, 0.75) * (1 - 0.22 * Math.min(1, V / 330)) : Math.min(rpm * s.prop.Ts * (1 - 0.0028 * V), (Math.pow(rpm, 1.35) * s.prop.P * 0.82) / Math.max(V, 12)) * Math.pow(rho / 1.225, 0.85) - (1 - rpm) * 0.10 * qb * 0.35);
 // where the trim wheel has to be so that you can let go of the stick as you hold it now
+// how far you have to hold the stick for this much elevator, with the trim wheel where it is and the air pushing back
+export function stickFor(p, de) { const s = p.spec, V = p.out.V || 1, va = s.vs * Math.sqrt(s.gmax), soft = s.roll > 4 ? 0.48 : 0.60; let e = (de - p.trimSet * trimK(s)) / (elevK(s) * (va / Math.max(V, va)) ** 2); if (e < 0) e /= 0.8; const m = Math.min(1, Math.abs(e)); let v = Math.min(1, m / soft); for (let i = 0; i < 6; i++) v -= (v * (soft + (1 - soft) * v * v) - m) / (soft + 3 * (1 - soft) * v * v); return Math.sign(e) * clamp(v, 0, 1); }
 export const trimHeld = (p) => clamp(p.d.e / trimK(p.spec), -1, 1);
 // trim wheel position for level flight at speed V, and the power that holds it
 export function trimFor(p, V) { const s = p.spec, rho = airDensity(p.pos[1]), CL = (2 * s.mass * G) / (rho * s.S * V * V), a = clamp((CL - s.CL0 - s.flapL * p.flapPos) / s.CLa, -0.06, s.aStall * D2R * 0.85); return clamp((0.62 * (a - 0.035) - 0.02 + 0.02 * p.flapPos) / (s.pitch * 0.3844) / trimK(s), -1, 1); }
