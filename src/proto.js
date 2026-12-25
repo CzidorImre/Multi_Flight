@@ -1,5 +1,5 @@
 // Wire format shared by the browser and the server. State is binary (it is sent all the time), everything else is JSON.
-export const VERSION = 2, BODY = 36, TYPES = ['lerke', 'falk', 'orkan'], RATE = 15;
+export const VERSION = 3, BODY = 36, TYPES = ['lerke', 'falk', 'orkan', 'bjorn', 'terne', 'hauk', 'make', 'lyn'], RATE = 15;
 export const SAY = ['Follow me!', 'Race?', 'Nice one!', 'Watch this', 'Wait for me', 'Under the bridge!', 'Sorry!', 'Haha'];
 // every map has one open world that anyone can join, and it overflows into world2, world3 and so on
 export const OPEN = { skarvind: 'world', miskolc: 'miskolc' };
@@ -28,7 +28,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 export function sampleTrack(tr, t) { // tr: states sorted by t, returns the state at time t (Hermite between, dead reckoning past the end)
   const n = tr.length; if (!n) return null; let i = n - 1; while (i > 0 && tr[i].t > t) i--; const a = tr[i], b = tr[i + 1];
   if (!b || t <= a.t) { const h = Math.max(-0.2, Math.min(0.6, (t - a.t) / 1000)); return { ...a, p: a.p.map((v, k) => v + a.v[k] * h), late: t - a.t }; }
-  const dt = (b.t - a.t) / 1000, u = (t - a.t) / (b.t - a.t), far = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]) > 60 + dt * 420; if (far) return u < 0.5 ? a : b; // respawn or jump: do not smear across the map
+  const dt = (b.t - a.t) / 1000, u = (t - a.t) / (b.t - a.t), far = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]) > 60 + dt * 700; if (far) return u < 0.5 ? a : b; // respawn or jump: do not smear across the map
   const u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = u3 - 2 * u2 + u, h2 = -2 * u3 + 3 * u2, h3 = u3 - u2;
   return { t, p: a.p.map((v, k) => h0 * v + h1 * dt * a.v[k] + h2 * b.p[k] + h3 * dt * b.v[k]), q: slerp(a.q, b.q, u), v: a.v.map((v, k) => mix(v, b.v[k], u)), d: a.d.map((v, k) => mix(v, b.d[k], u)), rpm: mix(a.rpm, b.rpm, u), flap: mix(a.flap, b.flap, u), gear: mix(a.gear, b.gear, u), f: u < 0.5 ? a.f : b.f, late: 0 };
 }
