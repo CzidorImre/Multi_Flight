@@ -26,6 +26,8 @@ export function createNet() {
   }
   N.join = (room, me) => { N.leave(); want = { room, ...me }; tries = 0; return open(true).catch((e) => { want = null; throw e; }); };
   N.leave = () => { want = null; clearTimeout(rt); clearInterval(pt); N.on = false; N.players.clear(); if (ws) { const s = ws; ws = null; try { s.close(); } catch { /* already closed */ } } };
+  // closing the page leaves at once, coming back to it with the back button joins again
+  addEventListener('pagehide', () => { if (!ws) return; const s = ws; ws = null; N.on = false; clearTimeout(rt); clearInterval(pt); try { s.close(); } catch { /* already closed */ } }); addEventListener('pageshow', (e) => { if (e.persisted && want) open(false).catch(() => {}); });
   N.me = (o) => { if (want) Object.assign(want, o); N.send({ k: 'me', ...want }); };
   N.state = (p, f, held) => { if (!N.on || !ws || ws.readyState !== 1) return; const t = performance.now(); if (t - last < 1000 / (N.players.size ? RATE : 1.5) - 4) return; last = t; ws.send(packState({ t: N.now() >>> 0, p: p.pos, q: p.q, v: held ? [0, 0, 0] : p.vel, d: [p.d.a, p.d.e, p.d.r], rpm: p.rpm, flap: p.flapPos, gear: p.gearPos, f })); };
   // where another pilot is right now (played back a fraction of a second late so it can be smooth)

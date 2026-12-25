@@ -64,7 +64,7 @@ The game has no accounts, so anyone who has the address can join. Put it behind 
 
 ## How it works
 
-Every browser flies its own plane and sends its position 15 times a second in a 37 byte message. The server checks the message, then sends each player one packet with the others in it. Pilots more than 6 km away are sent less often. Your browser plays the others back about a tenth of a second late, which is what makes them move smoothly on Wi-Fi.
+Every browser flies its own plane and sends its position 15 times a second in a 37 byte message. The server checks the message, then sends each player one packet with the others in it. Pilots more than 6 km away are sent less often. Your browser shows the others about 0.15 seconds late, which is what makes them move smoothly on Wi-Fi.
 
 The server keeps nothing on disk. Money, best times and settings are saved in each player's own browser.
 
