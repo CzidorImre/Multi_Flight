@@ -1,0 +1,33 @@
+# Multi Flight: hosts the game page and connects the players.
+#
+#   docker compose up -d --build      start, or update after a git pull
+#   docker compose logs -f            who joins and leaves
+#   docker compose down               stop
+#
+# The container stores nothing, so there are no volumes and nothing to back up.
+services:
+  multi-flight:
+    build: .
+    image: multi-flight:local
+    container_name: multi-flight
+    restart: unless-stopped
+    ports:
+      - "${GAME_PORT:-8480}:8080"
+    environment:
+      MAX_PLAYERS: ${MAX_PLAYERS:-120}
+      MAX_PER_ROOM: ${MAX_PER_ROOM:-24}
+      MAX_PER_IP: ${MAX_PER_IP:-12}
+    # locked down: normal user, read-only, no special rights, limited memory
+    user: "10001:10001"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 256m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
