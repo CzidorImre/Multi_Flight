@@ -63,7 +63,7 @@ The first run makes a signing key in `~/.config/multi-flight`. Keep a copy of th
 
 ## Planes
 
-All eight are free to use. Top speed is for level flight near the ground at full power. Runway is how much the plane needs to get off the ground without wind.
+All nine are free to use. Top speed is for level flight near the ground at full power. Runway is how much the plane needs to get off the ground without wind.
 
 | Plane | What it is | Top speed | Runway |
 |---|---|---|---|
@@ -75,12 +75,13 @@ All eight are free to use. Top speed is for level flight near the ground at full
 | Hauk 9 | Wartime fighter | 520 km/h | 280 m |
 | Måke 18 | Glider, 38 metres forward for every metre down | 270 km/h in a dive | Winch |
 | Lyn 39 | Fighter jet that breaks the sound barrier with its afterburner on | 1,200 km/h | 400 m |
+| dev_plane | JAS 39 Gripen in the grey of the Hungarian Air Force, modelled in Blender | 1,200 km/h | 410 m |
 
 The seaplane can start on water: tap Take off in the menu, then tap a lake or the sea. Raise the wheels before you land on water and lower them for a runway. The game warns you when they are wrong.
 
 The glider starts on a winch. Pull back and climb until the cable drops off. It has no engine, so its lever works the air brakes. To stay up, circle under the bigger clouds during the day. The beeping gets faster the better you climb.
 
-The afterburner of the fighter jet lights when the lever is above 90.
+The afterburner of the two fighter jets lights when the lever is above 90. Its flame is computed as a volume of burning gas with shock diamonds that flicker, and on the Gripen the nozzle opens with it.
 
 ## Controls
 
@@ -155,6 +156,8 @@ The server keeps nothing on disk. Money, best times and settings are saved in ea
 | On-screen stick, pedals, levers and trim wheel | `src/controls.js` |
 | Flight model, aircraft performance and prices | `src/physics.js` (`AIRCRAFT`) |
 | Aircraft shapes and paint | `src/plane.js` (`SHAPES`) |
+| The Gripen that comes from Blender | `src/model.js`, made in `tools/dev_plane` |
+| Afterburner | `src/flame.js` |
 | Autopilot | `src/auto.js` |
 | Rising air | `src/soar.js` |
 | Races, deliveries, landing challenges | `src/jobs.js` |
@@ -175,7 +178,7 @@ If you change the message format or the list of planes, raise `VERSION` in `src/
 
 - the server: joining, leaving, private and full rooms, rooms on different maps, a whole race, junk messages, floods, other websites trying to connect, and the player limits
 - that other planes move smoothly when messages arrive late or unevenly
-- how all eight planes fly in both modes: trim, stalls, spins, slipping, take-off and landing, plus the winch, the floats and the sound barrier
+- how all nine planes fly in both modes: trim, stalls, spins, slipping, take-off and landing, plus the winch, the floats and the sound barrier
 - every way of steering, including that a plane told to fly somewhere gets there
 - the autopilot, which takes every plane around both maps and has to stay clear of the ground
 - that the 3D models have the length, wingspan and wheels the physics uses
@@ -223,6 +226,14 @@ python3 step3_pack.py
 
 OpenStreetMap changes every day, so a rebuilt city will differ a little from the one in `assets/miskolc`.
 
+## Changing the Gripen
+
+`dev_plane` is built by scripts in `tools/dev_plane`, from measurements of a three-view drawing:
+
+- `shape.py` holds the geometry, `paint.py` paints it (name, number, insignia, panel lines, dirt).
+- `python3 paint.py ../../art/dev_plane` and then `python3 export.py ../../art/dev_plane ../../assets` write the files the game loads. They need Pillow, numpy and the `bpy` module from pip.
+- To see it in Blender, put the scripts and the three pictures from `art/dev_plane` into one folder and run `build()` or `evening()` from `run_in_blender.py`.
+
 ## Known limits
 
 - Players can fly through each other. Terrain, water, buildings, balloons and the bridge are solid; trees, lighthouses, power lines and wind turbines are not.
@@ -236,5 +247,7 @@ OpenStreetMap changes every day, so a rebuilt city will differ a little from the
 ## Credits
 
 Roads, buildings and place names on the Miskolc map: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. Its terrain comes from the Copernicus DEM and its ground colours from Copernicus Sentinel-2 images. The exact terms are in `assets/miskolc/SOURCES.md`.
+
+The Gripen was measured from the [three-view drawing on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Saab_JAS_39_Gripen_3-view.svg). Its shape and paint are this project's own work, and Saab has nothing to do with it.
 
 Ground, tree, cloud, cockpit, facade and loading images were made with Gemini (Nano Banana 3). 3D by [three.js](https://threejs.org) (MIT), decompression by [fflate](https://github.com/101arrowz/fflate) (MIT), networking by [ws](https://github.com/websockets/ws) (MIT), QR codes by [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), typeface B612 (SIL Open Font License). The licence texts are served at `/licences.txt`.

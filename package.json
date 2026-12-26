@@ -1,6 +1,6 @@
 {
   "name": "multi-flight",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Skarvind: fly small planes over fjords with friends, in the browser",
   "main": "server/index.js",
   "scripts": {
