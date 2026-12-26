@@ -1,6 +1,6 @@
 {
   "name": "multi-flight",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Skarvind: fly small planes over fjords with friends, in the browser",
   "main": "server/index.js",
   "scripts": {
@@ -8,6 +8,7 @@
     "build": "node build.mjs",
     "start": "node server/index.js",
     "test:browser": "node tests/browser/together.mjs",
+    "test:dogfight": "node tests/browser/dogfight.mjs",
     "test:controls": "node tests/browser/controls.mjs",
     "test:flights": "node tests/browser/flights.mjs",
     "test:app": "node tests/browser/app.mjs"

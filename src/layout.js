@@ -1,7 +1,10 @@
 // Where every control sits on the screen, for each way of steering. Pure code, so the tests can check that nothing overlaps.
 import { clamp } from './core.js';
 export const STEER = ['stick', 'aim', 'sticks', 'wheel', 'tilt'];
-export function layoutFor(W, H, safe, S) {
+// the button for the guns, next to a thumb that is there anyway
+const fireAt = (L) => { const { k, R, W, port } = L, d = L.sw ? 1 : -1, r = 32 * k; if (L.type === 'sticks') { const a = L.joy.x < L.joy2.x ? L.joy : L.joy2; return { x: a.x, y: a.y - R - 14 * k - r, r }; } if (L.type === 'wheel') return { x: W / 2 + L.whl.r, y: L.whl.y - 60 * k - r, r }; if (port) return { x: L.lev.x, y: L.lev.y - 36 * k - r, r }; return L.sim ? { x: L.trm.x + d * (36 * k + r), y: L.trm.y + L.trm.h - 10 * k, r } : { x: L.lev.x + d * (36 * k + r), y: L.lev.y + L.lev.h - 16 * k, r }; };
+export function layoutFor(W, H, safe, S) { const L = place(W, H, safe, S); const f = (L.fire = fireAt(L)), q = L.ped; f.x = clamp(f.x, safe.l + f.r + 6, W - safe.r - f.r - 6); if (q && Math.abs(f.x - q.x) < q.w / 2 + f.r + 4 && f.y + f.r > q.y - 8 * L.k) f.y = q.y - 10 * L.k - f.r; return L; }
+function place(W, H, safe, S) {
   const sim = S.mode === 'sim', type = STEER.includes(S.steer) ? S.steer : 'stick', port = H > W, k = clamp(Math.min(W, H) / 390, 0.86, 1.45) * clamp(S.size || 1, 0.8, 1.35), sw = !!S.swap, d = sw ? 1 : -1, low = H - safe.b;
   const L = { type, k, W, H, port, sw, sim, R: (sim ? 66 : 60) * k, joy: null, joy2: null, lev: null, flp: null, trm: null, ped: null, whl: null }, R = L.R;
   if (type === 'sticks') { // like the transmitter of a model plane: left throttle and rudder, right pitch and roll (sides swap with the setting)
@@ -28,8 +31,8 @@ export function zoneAt(L, x, y) {
   return (L.sw ? x > L.W * 0.56 : x < L.W * 0.44) && y > L.H * (L.port ? 0.52 : 0.30) ? 'joy' : 'look';
 }
 // the boxes that are drawn, used by the tests
-export function boxes(L) {
+export function boxes(L, fight = false) {
   const k = L.k, foot = (L.sim ? 33 : 13) * k, o = []; if (L.joy) o.push(['joy', L.joy.x - L.R, L.joy.y - L.R, L.joy.x + L.R, L.joy.y + L.R]); if (L.joy2) o.push(['joy2', L.joy2.x - L.R, L.joy2.y - L.R, L.joy2.x + L.R, L.joy2.y + L.R]);
   if (L.lev) o.push(['lev', L.lev.x - 24 * k, L.lev.y - 22 * k, L.lev.x + 24 * k, L.lev.y + L.lev.h + foot]); if (L.flp) o.push(['flp', L.flp.x - 26 * k, L.flp.y - 13 * k, L.flp.x + 24 * k, L.flp.y + L.flp.h + 33 * k]); if (L.trm) o.push(['trm', L.trm.x - 24 * k, L.trm.y - 13 * k, L.trm.x + 22 * k, L.trm.y + L.trm.h + 33 * k]);
-  if (L.ped) o.push(['ped', L.ped.x - L.ped.w / 2, L.ped.y - 5 * k, L.ped.x + L.ped.w / 2, L.ped.y + L.ped.h]); if (L.whl) for (const s of [-1, 1]) o.push([s < 0 ? 'gripL' : 'gripR', L.whl.x + s * L.whl.r - 22 * k, L.whl.y - 46 * k, L.whl.x + s * L.whl.r + 22 * k, L.whl.y + 46 * k]); return o;
+  if (L.ped) o.push(['ped', L.ped.x - L.ped.w / 2, L.ped.y - 5 * k, L.ped.x + L.ped.w / 2, L.ped.y + L.ped.h]); if (L.whl) for (const s of [-1, 1]) o.push([s < 0 ? 'gripL' : 'gripR', L.whl.x + s * L.whl.r - 22 * k, L.whl.y - 46 * k, L.whl.x + s * L.whl.r + 22 * k, L.whl.y + 46 * k]); if (fight) o.push(['fire', L.fire.x - L.fire.r, L.fire.y - L.fire.r, L.fire.x + L.fire.r, L.fire.y + L.fire.r]); return o;
 }

@@ -41,9 +41,21 @@ Without Docker it needs Node 22 or newer. `npm ci`, `npm run build`, then `npm s
 3. Join the open world, where everybody on that map meets, or make a private room.
 4. Open the menu (top left) and tap Invite. Your friends scan the code with their phone camera and land in the same room, on the same map.
 
-In the menu you can also fly straight to a friend or start a race. Everyone in the room gets 15 seconds to join a race, then there is a countdown. Missing a gate costs 5 seconds and a crash puts you back at the last gate with 3 seconds added.
+In the menu you can also fly straight to a friend or start a race. Everyone in the room gets 15 seconds to join a race, then there is a countdown. Missing a gate costs 5 seconds and a crash puts you back at the last gate with 3 seconds added. A dogfight starts the same way, see below.
 
 The Say button sends short messages that appear above your plane. Time of day is shared, so if one person makes it night, it is night for the whole room.
+
+## Dogfights
+
+![A Gripen firing at another one over Miskolc, with the aiming circle in the sight](docs/dogfight.jpg)
+
+Alone: Missions, Dogfights. You can fight a rookie, two veterans at once, or the ace. With friends: open the menu in a room and tap Dogfight. The others get 15 seconds to join, and latecomers can still get in. Everybody flies the plane of the one who started it.
+
+Bullets take time to arrive, so you aim ahead of the other plane. The circle shows where. Bring the cross onto the circle, and both turn red when you are lined up. Ten hits bring a plane down, and a damaged one trails smoke. Three kills win, or the best score after five minutes when you play with friends. After you are shot down you come back in the air a few seconds later.
+
+On a phone the guns fire by themselves while you are lined up. The Fire button is there too, and Settings, Guns turns the automatic part off. On a computer you fire with X, Enter or Space, with the left mouse button when you steer with the mouse, or with A on a gamepad. Long bursts overheat the guns.
+
+Assisted flying is easier to fight with: the plane turns as hard as it can towards where you push the stick, and helps you stay on a target once you are close to it. In Realistic you do all of that yourself. Jets turn badly at full speed, so throttle back in the turns.
 
 ## The Android app
 
@@ -111,6 +123,7 @@ The same page has sliders for sensitivity, dead zone and size. You can also swap
 | Trim (Realistic) | Roll the wheel, or tap it to trim for how you are flying now | Page Up / Page Down |
 | Brake | Hold the button | B or Space |
 | Landing gear | Round button | G |
+| Guns (in a dogfight) | By themselves, or the Fire button | X, Enter or Space |
 | View, autopilot | Round buttons | V, T |
 | Look around | Drag anywhere else, pinch to zoom | Mouse |
 | Menu | Top left | Esc or P |
@@ -144,7 +157,7 @@ The server keeps nothing on disk. Money, best times and settings are saved in ea
 
 | What | Where |
 |---|---|
-| Server: files, rooms, races, limits | `server/index.js` |
+| Server: files, rooms, races, dogfights, limits | `server/index.js` |
 | Message format and smooth playback | `src/proto.js` |
 | Connection, clock, reconnecting | `src/net.js` |
 | Android app: window, full screen, finding the server | `android/src`, and `src/app.js` on the side of the page |
@@ -152,7 +165,7 @@ The server keeps nothing on disk. Money, best times and settings are saved in ea
 | Menus and game rules | `src/main.js` |
 | What differs between the maps | `src/maps.js` |
 | Touch, keys, gamepad and tilt | `src/input.js`, positions on the screen in `src/layout.js` |
-| Pointing, automatic pedals, wheel and tilt maths | `src/aim.js` |
+| Pointing, automatic pedals, dogfight steering, wheel and tilt maths | `src/aim.js` |
 | On-screen stick, pedals, levers and trim wheel | `src/controls.js` |
 | Flight model, aircraft performance and prices | `src/physics.js` (`AIRCRAFT`) |
 | Aircraft shapes and paint | `src/plane.js` (`SHAPES`) |
@@ -161,6 +174,9 @@ The server keeps nothing on disk. Money, best times and settings are saved in ea
 | Autopilot | `src/auto.js` |
 | Rising air | `src/soar.js` |
 | Races, deliveries, landing challenges | `src/jobs.js` |
+| Dogfights: rules on your side, score, respawning | `src/duel.js` |
+| Bullets, aiming ahead, gun heat | `src/guns.js`, numbers in `src/proto.js` (`GUN`) |
+| Computer pilots | `src/bots.js` (`LEVELS`) |
 | Towns, bridge, lighthouses and balloons of Skarvind | `src/town.js` |
 | Buildings and landmarks of Miskolc | `src/city.js` |
 | Roads, pitches and car parks painted on the ground | `src/lines.js`, `src/decal.js` |
@@ -183,14 +199,16 @@ If you change the message format or the list of planes, raise `VERSION` in `src/
 - the autopilot, which takes every plane around both maps and has to stay clear of the ground
 - that the 3D models have the length, wingspan and wheels the physics uses
 - the terrain, runways, roads and buildings of both maps, and the sky colours
+- dogfights: aiming, hits at any frame rate, computer pilots that stay out of the ground, and a server that ignores hits that can't be true
 - the invite code
 - what the server does for the Android app
 
 The Docker build runs the same tests and stops if one fails.
 
-Four more run in a real browser and need Playwright, see the top of `tests/browser/together.mjs`:
+Five more run in a real browser and need Playwright, see the top of `tests/browser/together.mjs`:
 
 - `npm run test:browser` plays a whole session with two simulated phones. Add `-- miskolc` for the other map.
+- `npm run test:dogfight` fights a computer pilot, then lets two phones fight each other through the server.
 - `npm run test:controls` tries every way of steering by touch.
 - `npm run test:flights` flies the winch launch, a thermal, a take-off from water and two landings on it.
 - `npm run test:app` runs the files of the Android app under the same address and rules as on a phone, with a stand-in for the phone itself: finding the server, joining, inviting, the back gesture, and starting without a network.
@@ -240,7 +258,7 @@ OpenStreetMap changes every day, so a rebuilt city will differ a little from the
 - On the Miskolc map only Miskolc Airport is a real airfield. The other six runways are invented and lie on fields that are flat enough.
 - The outlines of the buildings in Miskolc come from the map data. Heights do too where somebody entered them, and the rest are estimated. Windows, wall colours and most roofs are guesses, and the landmarks are simplified.
 - Beyond the edge of the Miskolc map the land carries on as a mirror image.
-- The server believes the positions it gets, as long as they are possible. Someone who edits the game could cheat in a race.
+- The server believes the positions it gets, as long as they are possible. Someone who edits the game could cheat in a race. In a dogfight the shooter's phone decides what it hit, and the server checks distance, rate of fire and whether the target can be hit at all.
 - Over plain `http://` a browser won't let the page read the motion sensor, copy to the clipboard or open the share menu. That is why Tilt is switched off there and Invite shows a code to scan. The Android app has none of these limits.
 - It has been tested with simulated phones, and the Android app without a real one. Frame rate on real phones will vary, so there is a graphics setting, and the game lowers its own resolution when it can't keep up.
 
