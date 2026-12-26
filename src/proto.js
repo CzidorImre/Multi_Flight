@@ -1,5 +1,5 @@
 // Wire format shared by the browser and the server. State is binary (it is sent all the time), everything else is JSON.
-export const VERSION = 3, BODY = 36, TYPES = ['lerke', 'falk', 'orkan', 'bjorn', 'terne', 'hauk', 'make', 'lyn'], RATE = 15;
+export const VERSION = 4, BODY = 36, TYPES = ['lerke', 'falk', 'orkan', 'bjorn', 'terne', 'hauk', 'make', 'lyn', 'dev_plane'], RATE = 15;
 export const SAY = ['Follow me!', 'Race?', 'Nice one!', 'Watch this', 'Wait for me', 'Under the bridge!', 'Sorry!', 'Haha'];
 // every map has one open world that anyone can join, and it overflows into world2, world3 and so on
 export const OPEN = { skarvind: 'world', miskolc: 'miskolc' };

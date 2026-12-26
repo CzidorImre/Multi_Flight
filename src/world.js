@@ -16,7 +16,7 @@ export const QUALITY = {
 };
 export const datum = (id) => { const e = document.getElementById('d-' + id); if (!e) return null; const t = e.textContent; e.remove(); return t; };
 export const link = (id) => (window.__ASSETS || {})[id];
-const bytes = async (id) => { const t = datum(id); if (t) return b64(t); const r = await fetch(link(id)); if (!r.ok) throw new Error(`could not load ${id} (${r.status})`); if (/\.json$/.test(link(id)) && !/world$/.test(id)) return b64((await r.json()).b64); return new Uint8Array(await r.arrayBuffer()); };
+export const bytes = async (id) => { const t = datum(id); if (t) return b64(t); const r = await fetch(link(id)); if (!r.ok) throw new Error(`could not load ${id} (${r.status})`); if (/\.json$/.test(link(id)) && !/world$/.test(id)) return b64((await r.json()).b64); return new Uint8Array(await r.arrayBuffer()); };
 function startJobs() {
   const local = makeJobs(); let w = null, id = 0; const wait = new Map();
   try { w = new Worker(URL.createObjectURL(new Blob([__WORKER__], { type: 'text/javascript' }))); } catch { w = null; }
