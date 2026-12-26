@@ -1,17 +1,18 @@
 // Player side of the network: one WebSocket, a shared clock, and a short history per pilot for smooth playback.
 import { VERSION, RATE, packState, readWorld, sampleTrack, F } from './proto.js';
-export function createNet() {
-  const N = { can: false, on: false, id: 0, room: '', info: null, players: new Map(), rtt: 0 }, H = {}; let ws = null, want = null, tries = 0, off = 0, best = 1e9, last = 0, pt = 0, rt = 0;
+export function createNet(base = '') { // base: address of the server, empty when it is the one that sent this page
+  const N = { base, can: false, on: false, id: 0, room: '', info: null, players: new Map(), rtt: 0 }, H = {}; let ws = null, want = null, tries = 0, off = 0, best = 1e9, last = 0, pt = 0, rt = 0;
   N.on_ = (k, f) => { H[k] = f; }; const fire = (k, m) => H[k] && H[k](m);
   const U32 = 4294967296, clock = () => performance.timeOrigin + performance.now(); // finer than Date.now(), which only counts whole milliseconds and makes others stutter
   N.now = () => clock() + off;
-  N.probe = async () => { if (!/^https?:$/.test(location.protocol)) return null; try { const r = await fetch('api/info', { cache: 'no-store' }), j = r.ok ? await r.json() : null; N.can = !!(j && j.game === 'multi-flight'); N.info = N.can ? j : null; } catch { N.can = false; } return N.info; };
+  N.root = () => N.base || location.origin + location.pathname.replace(/[^/]*$/, '');
+  N.probe = async (ms = 5000) => { if (!/^https?:/.test(N.root())) return null; const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(N.root() + 'api/info', { cache: 'no-store', signal: c.signal }), j = r.ok ? await r.json() : null; N.can = !!(j && j.game === 'multi-flight'); N.info = N.can ? j : null; } catch { N.can = false; N.info = null; } clearTimeout(t); return N.info; };
   N.send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
   const add = (p) => { const q = N.players.get(p.id); if (q) Object.assign(q, p); else N.players.set(p.id, { ...p, tr: [], gap: 0.12, want: 0.12, at: 0, seen: 0, say: '', sayT: 0 }); };
   const ping = () => N.send({ k: 'ping', t: clock() });
   function open(first) {
     return new Promise((ok, no) => {
-      let s; try { s = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.replace(/[^/]*$/, '') + 'ws'); } catch (e) { return no(e); } s.binaryType = 'arraybuffer'; ws = s; let up = false; const slow = setTimeout(() => { if (!up) s.close(); }, 9000);
+      let s; try { s = new WebSocket(N.root().replace(/^http/, 'ws') + 'ws'); } catch (e) { return no(e); } s.binaryType = 'arraybuffer'; ws = s; let up = false; const slow = setTimeout(() => { if (!up) s.close(); }, 9000);
       s.onopen = () => N.send({ k: 'hi', v: VERSION, ...want });
       s.onmessage = (e) => {
         if (typeof e.data !== 'string') { const now = N.now() >>> 0, wall = performance.now(); for (const [id, b] of readWorld(e.data)) { const q = N.players.get(id); if (!q) continue; const l = q.tr[q.tr.length - 1]; if (l && b.t <= l.t) continue; q.tr.push(b); if (q.tr.length > 24) q.tr.shift(); const need = Math.min(1.2, Math.max(0.08, (now - b.t) / 1000 + (l ? Math.min(0.6, (b.t - l.t) / 1000) : 0.07) * 1.12 + 0.02)); q.want += (need - q.want) * (need > q.want ? 0.35 : 0.02); q.seen = wall; } return; }

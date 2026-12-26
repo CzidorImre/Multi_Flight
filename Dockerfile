@@ -18,6 +18,8 @@ COPY --from=build /app/dist/public ./dist/public
 COPY package.json ./
 COPY server ./server
 COPY src/proto.js ./src/proto.js
+# the Android app, when there is one, see android/build.sh
+COPY app ./app
 USER 10001:10001
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=4s --start-period=10s --retries=3 CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/api/info" || exit 1

@@ -6,3 +6,5 @@ art
 tools
 *.md
 .env
+android
+docs

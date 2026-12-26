@@ -1,0 +1,13 @@
+.git
+node_modules
+build
+dist
+art
+tools
+docs
+tests
+app
+*.md
+.env
+*.keystore
+*.password

@@ -45,6 +45,22 @@ In the menu you can also fly straight to a friend or start a race. Everyone in t
 
 The Say button sends short messages that appear above your plane. Time of day is shared, so if one person makes it night, it is night for the whole room.
 
+## The Android app
+
+The game also comes as an Android app for Android 8 and newer, about 11 MB. Both maps are inside, so flying alone needs no internet, and Tilt works in it.
+
+Copy the `.apk` file to the phone and open it. Android asks whether the app you opened it from may install apps, and you allow that once. For flying together the phone has to be on the same Wi-Fi as the server. The app looks for the server by itself, and under Fly together you can type its address if it doesn't find it.
+
+To build the app with Docker:
+
+```
+GAME_SERVER=http://192.168.1.20:8480/ android/docker.sh
+```
+
+`GAME_SERVER` is the address the app tries first. You can leave it out. The file ends up in the `app` folder. If you then run `docker compose up -d --build`, the server offers it too: Android phones get a download link in the menu of the web page, and an older app says that there is a new version.
+
+The first run makes a signing key in `~/.config/multi-flight`. Keep a copy of that folder, because phones refuse an update that was signed with another key. Raise the version in `package.json` before you build an update.
+
 ## Planes
 
 All eight are free to use. Top speed is for level flight near the ground at full power. Runway is how much the plane needs to get off the ground without wind.
@@ -81,7 +97,7 @@ Under Settings, Controls you pick what you steer with:
 | Point | Hold a finger where you want to go. On a computer the plane follows the mouse |
 | Two sticks | Throttle and rudder on the left, pitch and roll on the right, or the other way round |
 | Wheel | Both thumbs on a wide wheel. Turn to bank, pull down to climb |
-| Tilt | Turn the phone itself. Browsers only allow this on an `https://` address |
+| Tilt | Turn the phone itself. Works in the Android app, while browsers only allow it on an `https://` address |
 
 The same page has sliders for sensitivity, dead zone and size. You can also swap the sides for left-handed use, or push up to climb if you prefer that.
 
@@ -130,6 +146,7 @@ The server keeps nothing on disk. Money, best times and settings are saved in ea
 | Server: files, rooms, races, limits | `server/index.js` |
 | Message format and smooth playback | `src/proto.js` |
 | Connection, clock, reconnecting | `src/net.js` |
+| Android app: window, full screen, finding the server | `android/src`, and `src/app.js` on the side of the page |
 | Drawing the other planes | `src/remote.js` |
 | Menus and game rules | `src/main.js` |
 | What differs between the maps | `src/maps.js` |
@@ -164,14 +181,18 @@ If you change the message format or the list of planes, raise `VERSION` in `src/
 - that the 3D models have the length, wingspan and wheels the physics uses
 - the terrain, runways, roads and buildings of both maps, and the sky colours
 - the invite code
+- what the server does for the Android app
 
 The Docker build runs the same tests and stops if one fails.
 
-Three more run in a real browser and need Playwright, see the top of `tests/browser/together.mjs`:
+Four more run in a real browser and need Playwright, see the top of `tests/browser/together.mjs`:
 
 - `npm run test:browser` plays a whole session with two simulated phones. Add `-- miskolc` for the other map.
 - `npm run test:controls` tries every way of steering by touch.
 - `npm run test:flights` flies the winch launch, a thermal, a take-off from water and two landings on it.
+- `npm run test:app` runs the files of the Android app under the same address and rules as on a phone, with a stand-in for the phone itself: finding the server, joining, inviting, the back gesture, and starting without a network.
+
+`android/build.sh` first checks the search for the server and the file handling of the app, then packs it.
 
 `node tools/pictures.mjs` takes the pictures on this page again after you change something.
 
@@ -209,8 +230,8 @@ OpenStreetMap changes every day, so a rebuilt city will differ a little from the
 - The outlines of the buildings in Miskolc come from the map data. Heights do too where somebody entered them, and the rest are estimated. Windows, wall colours and most roofs are guesses, and the landmarks are simplified.
 - Beyond the edge of the Miskolc map the land carries on as a mirror image.
 - The server believes the positions it gets, as long as they are possible. Someone who edits the game could cheat in a race.
-- Over plain `http://` a browser won't let the page read the motion sensor, copy to the clipboard or open the share menu. That is why Tilt is switched off there and Invite shows a code to scan.
-- It has been tested with simulated phones. Frame rate on real phones will vary, so there is a graphics setting, and the game lowers its own resolution when it can't keep up.
+- Over plain `http://` a browser won't let the page read the motion sensor, copy to the clipboard or open the share menu. That is why Tilt is switched off there and Invite shows a code to scan. The Android app has none of these limits.
+- It has been tested with simulated phones, and the Android app without a real one. Frame rate on real phones will vary, so there is a graphics setting, and the game lowers its own resolution when it can't keep up.
 
 ## Credits
 
